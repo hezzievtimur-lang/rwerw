@@ -1,71 +1,57 @@
-class Book:
-    def __init__(self, title, author, year):
-        self.title = title
-        self.author = author
-        self.year = year
-     
-        self.__is_borrowed = False
+import tkinter as tk
+from tkinter import messagebox
 
-    def borrow(self):
-        if not self.__is_borrowed:
-            self.__is_borrowed = True
-            return True
-        return False
+def on_click(button_text):
+    """Обработка нажатия кнопок."""
+    current_text = entry.get()
+    
+    if button_text == "=":
+        try:
+            # eval() вычисляет строку как математическое выражение
+            result = eval(current_text)
+            entry.delete(0, tk.END)
+            entry.insert(tk.END, str(result))
+        except Exception:
+            messagebox.showerror("Ошибка", "Некорректное выражение")
+            entry.delete(0, tk.END)
+    
+    elif button_text == "C":
+        entry.delete(0, tk.END)
+        
+    else:
+        # Добавляем текст нажатой кнопки в поле ввода
+        entry.insert(tk.END, button_text)
 
-    def return_book(self):
-        self.__is_borrowed = False
+root = tk.Tk()
+root.title("Python Калькулятор")
+root.geometry("300x400")
 
-    def get_info(self):
-        status = "Выдана" if self.__is_borrowed else "Доступна"
-        return f"Название: {self.title}, Автор: {self.author}, Год: {self.year}, Статус: {status}"
+entry = tk.Entry(root, font=("Arial", 20), borderwidth=5, relief="flat", justify="right")
+entry.grid(row=0, column=0, columnspan=4, padx=10, pady=20, sticky="nsew")
 
+buttons = [
+    '7', '8', '9', '/',
+    '4', '5', '6', '*',
+    '1', '2', '3', '-',
+    'C', '0', '=', '+'
+]
 
-class EBook(Book):
-    def __init__(self, title, author, year, file_size: float):
-        super().__init__(title, author, year)
-        self.file_size = file_size
+row_val = 1
+col_val = 0
 
-    def get_info(self):
-        base_info = super().get_info()
-        return f"{base_info}, Размер файла: {self.file_size}MB"
+for button in buttons:
+    action = lambda x=button: on_click(x)
+    tk.Button(root, text=button, width=5, height=2, font=("Arial", 14),
+              command=action).grid(row=row_val, column=col_val, padx=5, pady=5, sticky="nsew")
+    
+    col_val += 1
+    if col_val > 3:
+        col_val = 0
+        row_val += 1
 
-    def borrow(self):
-        self._Book__is_borrowed = True 
-        return True
+for i in range(4):
+    root.grid_columnconfigure(i, weight=1)
+for i in range(1, 5):
+    root.grid_rowconfigure(i, weight=1)
 
-
-class AudioBook(Book):
-    def __init__(self, title, author, year, duration: int, narrator: str):
-        super().__init__(title, author, year)
-        self.duration = duration
-        self.narrator = narrator
-
-    def get_info(self):
-        base_info = super().get_info()
-        return f"{base_info}, Чтец: {self.narrator}, Длительность: {self.duration} мин."
-
-    def __str__(self):
-        return f"Аудиокнига: {self.title} - {self.narrator}"
-
-    def __eq__(self, other):
-        if not isinstance(other, AudioBook):
-            return False
-        return (self.title == other.title and 
-                self.author == other.author and 
-                self.narrator == other.narrator)
-
-
-paper_book = Book("Преступление и наказание", "Ф. Достоевский", 1866)
-print(paper_book.get_info())
-print(f"Берем книгу: {paper_book.borrow()}")
-print(f"Повторно берем ту же книгу: {paper_book.borrow()}")
-
-kindle_book = EBook("Цифровая крепость", "Дэн Браун", 1998, 1.5)
-print(kindle_book.get_info())
-print(f"Берем e-book: {kindle_book.borrow()}")
-
-audio1 = AudioBook("Хоббит", "Дж. Толкин", 1937, 600, "А. Клюквин")
-audio2 = AudioBook("Хоббит", "Дж. Толкин", 1937, 600, "А. Клюквин")
-
-print(audio1)
-print(f"Книги одинаковые? {audio1 == audio2}")
+root.mainloop()
